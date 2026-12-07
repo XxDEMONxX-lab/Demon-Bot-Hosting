@@ -116,11 +116,7 @@ private fun DemonBotHostingApp() {
                 AppTab.Dashboard -> DashboardScreen(
                     onRuntimeSetup = { showRuntimeInfo = true }
                 )
-                AppTab.Bots -> InformationalScreen(
-                    title = "Your bots",
-                    description = "Bot deployment becomes available after the phone runtime and secure backend are configured.",
-                    icon = Icons.Default.Bolt
-                )
+                AppTab.Bots -> BotManagerScreen()
                 AppTab.Console -> InformationalScreen(
                     title = "Live console",
                     description = "Runtime logs will appear here after a hosting runtime is connected. No simulated logs are shown.",
