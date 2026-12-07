@@ -180,6 +180,7 @@ private fun Header() {
 @Composable
 private fun DashboardScreen(onRuntimeSetup: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        HostingControllerCard()
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
