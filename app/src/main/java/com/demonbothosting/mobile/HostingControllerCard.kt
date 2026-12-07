@@ -87,7 +87,7 @@ fun HostingControllerCard() {
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        "Termux bot runtime: not connected",
+                        "Embedded bot runtimes: not connected",
                         color = HostCardRed,
                         fontSize = 12.sp
                     )
@@ -101,7 +101,7 @@ fun HostingControllerCard() {
             }
             Text(
                 "Starting this controller adds a persistent Android notification. " +
-                    "It does not start Discord bots until the Termux Node.js runtime is installed and connected.",
+                    "It does not start Discord bots until the embedded language runtimes are installed and connected.",
                 color = HostCardMuted,
                 fontSize = 12.sp,
                 lineHeight = 18.sp
