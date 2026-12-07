@@ -180,6 +180,7 @@ private fun Header() {
 private fun DashboardScreen(onRuntimeSetup: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         HostingControllerCard()
+        RewardedHostingCard()
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
