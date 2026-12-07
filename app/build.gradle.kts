@@ -42,7 +42,7 @@ chaquopy {
    // The pinned wheel is patched by scripts/prepare_discord_wheel.py to drop
    // audioop-lts (no Android wheel); app/src/main/python/audioop.py provides
    // the one audioop.mul function discord.py imports.
-   install("app/vendor/discord_py-2.7.1-py3-none-any.whl")
+   install("vendor/discord_py-2.7.1-py3-none-any.whl")
   }
  }
 }
