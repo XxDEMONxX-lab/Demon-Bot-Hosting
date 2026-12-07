@@ -17,7 +17,7 @@ android {
   versionName = "0.2.0"
   // Chaquopy Python 3.15 is 64-bit Android only and is the newest runtime currently bundled by Chaquopy 17.2.
   ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
-  externalNativeBuild { cmake { cppFlags += listOf("-std=c++17"); arguments += listOf("-DANDROID_STL=c++_shared") } }
+  externalNativeBuild { cmake { cppFlags += listOf("-std=c++20"); arguments += listOf("-DANDROID_STL=c++_shared") } }
  }
  buildTypes {
   debug { versionNameSuffix = "-debug" }
