@@ -126,16 +126,8 @@ private fun DemonBotHostingApp() {
                 )
                 AppTab.Bots -> BotManagerScreen()
                 AppTab.Commands -> CommandsScreen()
-                AppTab.Console -> InformationalScreen(
-                    title = "Live console",
-                    description = "Runtime logs will appear here after a hosting runtime is connected. No simulated logs are shown.",
-                    icon = Icons.Default.Terminal
-                )
-                AppTab.Settings -> InformationalScreen(
-                    title = "Settings",
-                    description = "Runtime, account and security settings will be enabled as their services are implemented.",
-                    icon = Icons.Default.Tune
-                )
+                AppTab.Console -> ConsoleScreen()
+                AppTab.Settings -> SettingsScreen()
             }
         }
     }
