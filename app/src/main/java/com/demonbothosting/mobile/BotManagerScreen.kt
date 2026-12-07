@@ -171,10 +171,10 @@ fun BotManagerScreen() {
     if (showAddDialog) {
         AddBotDialog(
             onDismiss = { showAddDialog = false },
-            onSave = { name, template ->
+            onSave = { name, template, language ->
                 scope.launch {
                     try {
-                        withContext(Dispatchers.IO) { database.addBot(name, template) }
+                        withContext(Dispatchers.IO) { database.addBot(name, template, language) }
                         refresh()
                         showAddDialog = false
                         screenError = null
