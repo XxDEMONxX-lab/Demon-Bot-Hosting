@@ -105,7 +105,7 @@ fun CommandsScreen() {
                                                 $marker
                                                 client.on('messageCreate', async (message) => {
                                                   if (message.author.bot || !message.content.startsWith(\${JSONObject.quote(commandPrefix)})) return;
-                                                  const parts = message.content.slice(\${commandPrefix.length}).trim().split(/\\s+/);
+                                                  const parts = message.content.slice(\${commandPrefix.length}).trim().split(/\s+/);
                                                   const invoked = (parts.shift() || '').toLowerCase();
                                                   if (invoked !== \${JSONObject.quote(name)}) return;
                                                   await message.reply(\${JSONObject.quote(reply)});
@@ -120,7 +120,7 @@ fun CommandsScreen() {
                                             val code = """
                                                 $marker
                                                 @bot.command(name=\${JSONObject.quote(name)})
-                                                async def $name(ctx):
+                                                async def demon_command_$name(ctx):
                                                     await ctx.send(\${JSONObject.quote(reply)})
                                             """.trimIndent()
                                             database.updateSource(bot.id, current.sourceCode.trimEnd() + "\n\n" + code + "\n")
