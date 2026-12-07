@@ -13,6 +13,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +62,10 @@ fun RewardedHostingCard() {
 
     LaunchedEffect(Unit) {
         MobileAds.initialize(context) { loadRewardedAd() }
+        while (true) {
+            delay(1000)
+            snapshot = HostingTimeStore.snapshot(context)
+        }
     }
 
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
