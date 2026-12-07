@@ -25,8 +25,12 @@ class HostService:Service(){
  override fun onDestroy(){HostState.setRunning(this,false);scope.cancel();super.onDestroy()}
  private fun notification(message:String):Notification{
   val stop=Intent(this,HostService::class.java).apply{action=ACTION_STOP}
-  val pi=android.app.PendingIntent.getService(this,2,stop,android.app.PendingIntent.FLAG_UPDATE_CURRENT or if(Build.VERSION.SDK_INT>=23)android.app.PendingIntent.FLAG_IMMUTABLE else 0)
-  val b=if(Build.VERSION.SDK_INT>=26)Notification.Builder(this,CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
+  val flags=android.app.PendingIntent.FLAG_UPDATE_CURRENT or (if(Build.VERSION.SDK_INT>=23)android.app.PendingIntent.FLAG_IMMUTABLE else 0)
+  val pi=android.app.PendingIntent.getService(this,2,stop,flags)
+  val b=if(Build.VERSION.SDK_INT>=26){Notification.Builder(this,CHANNEL)}else{
+   @Suppress("DEPRECATION")
+   Notification.Builder(this)
+  }
   return b.setSmallIcon(android.R.drawable.stat_notify_sync).setContentTitle("Demon Bot Hosting").setContentText(message).setOngoing(true).setCategory(Notification.CATEGORY_SERVICE).addAction(android.R.drawable.ic_media_pause,"Stop bots",pi).build()
  }
  companion object{
