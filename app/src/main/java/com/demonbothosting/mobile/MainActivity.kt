@@ -138,10 +138,10 @@ private fun DemonBotHostingApp() {
             title = { Text("Android runtime setup") },
             text = {
                 Text(
-                    "The Android hosting runtime is not connected yet. " +
-                        "The next implementation phase must install and verify Termux, " +
-                        "configure its documented command integration, and add a supervised Node.js service. " +
-                        "Bot execution is intentionally not enabled in this starter build."
+                    "The embedded Android runtimes are not connected yet. " +
+                        "JavaScript requires an embedded Node.js engine and Python requires an embedded Python interpreter. " +
+                        "BDScript is available for editing and import/export only because its execution runtime belongs to BDFD. " +
+                        "Bot execution is intentionally disabled until the engines are integrated and tested."
                 )
             },
             confirmButton = {
@@ -267,9 +267,9 @@ private fun DashboardScreen(onRuntimeSetup: () -> Unit) {
                     letterSpacing = 1.sp
                 )
                 Text(
-                    "The first release establishes the Android app foundation. " +
-                        "Termux integration, the local API, authentication and bot lifecycle " +
-                        "will be added and tested in subsequent implementation phases.",
+                    "The app foundation and language-aware project manager are in place. " +
+                        "Embedded JavaScript/Python engines, the bot lifecycle supervisor, secure credentials " +
+                        "and public account services are still implementation milestones.",
                     color = Muted,
                     fontSize = 13.sp
                 )
