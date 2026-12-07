@@ -43,7 +43,11 @@ jobs:
             find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -type f -name sdkmanager -print || true
             exit 1
           fi
+          # sdkmanager exits after accepting all licenses, which can close the
+          # yes pipe early. Disable pipefail only for this expected SIGPIPE case.
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
