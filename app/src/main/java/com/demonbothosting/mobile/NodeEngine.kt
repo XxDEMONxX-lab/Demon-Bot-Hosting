@@ -40,6 +40,8 @@ object NodeEngine {
             val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
             val selectedAuth = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
             val root = File(context.filesDir, "projects").apply { mkdirs() }
+            val nodeTemp = File(context.cacheDir, "node-tmp").apply { mkdirs() }
+            val compileCache = File(context.cacheDir, "node-compile-cache").apply { mkdirs() }
             port = selectedPort
             auth = selectedAuth
 
@@ -52,7 +54,10 @@ object NodeEngine {
                             selectedPort.toString(),
                             selectedAuth,
                             root.absolutePath,
-                            File(runtime, "node_modules").absolutePath
+                            File(runtime, "node_modules").absolutePath,
+                            nodeTemp.absolutePath,
+                            context.filesDir.absolutePath,
+                            compileCache.absolutePath
                         )
                     )
                 }
