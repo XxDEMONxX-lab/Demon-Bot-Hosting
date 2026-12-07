@@ -59,7 +59,7 @@ def patch_wheel(source: bytes) -> bytes:
         if info.filename == metadata_name:
             metadata = data.decode("utf-8")
             metadata, removed = re.subn(
-                r"(?im)^Requires-Dist: audioop-lts\\s*;[^\\r\\n]*(?:\\r?\\n|$)",
+                r"(?im)^Requires-Dist: audioop-lts\s*;[^\r\n]*(?:\r?\n|$)",
                 "",
                 metadata,
             )
@@ -75,7 +75,7 @@ def patch_wheel(source: bytes) -> bytes:
 
     record_name = next(info.filename for info, _ in entries if info.filename.endswith(".dist-info/RECORD"))
     record = io.StringIO(newline="")
-    writer = csv.writer(record, lineterminator="\\n")
+    writer = csv.writer(record, lineterminator="\n")
     for info, data in patched_entries:
         digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode("ascii")
         writer.writerow((info.filename, f"sha256={digest}", len(data)))
