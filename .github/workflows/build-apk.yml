@@ -41,7 +41,7 @@ jobs:
           done
           HEADER="$(find "$TMP" -type f -path "*/include/node/node.h" -print -quit)"
           test -n "$HEADER"
-          cp "$(dirname "$HEADER")"/* app/src/main/cpp/include/node/
+          cp -R "$(dirname "$HEADER")"/* app/src/main/cpp/include/node/
       - name: Install Android SDK packages
         shell: bash
         run: |
