@@ -12,8 +12,8 @@ import androidx.core.app.NotificationManagerCompat
 
 /**
  * Keeps the visible host controller alive while the user is in another app.
- * This service does not pretend to run Node.js: the Termux runtime bridge is a
- * separate dependency and must report connected before bot processes are started.
+ * This service currently controls the foreground hosting lifecycle only.
+ * Bot execution remains disabled until embedded runtimes are integrated and verified.
  */
 class HostService : Service() {
     override fun onCreate() {
@@ -88,7 +88,7 @@ class HostService : Service() {
         return builder
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentTitle("Demon Bot Hosting")
-            .setContentText("Host controller active · Termux runtime connection pending")
+            .setContentText("Host controller active · embedded runtimes not connected")
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)
             .addAction(
