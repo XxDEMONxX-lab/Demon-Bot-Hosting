@@ -51,7 +51,7 @@ private val BotPanel=Color(0xFF15171B);private val BotSilver=Color(0xFFD0D4DA);p
        OutlinedButton(onClick={editing=bot},modifier=Modifier.weight(1f)){Text("Edit")}
        if(bot.language!="BDScript (BDFD)"){
         Button(onClick={scope.launch{try{HostService.start(context);RuntimeCoordinator.startBot(context,bot);error=null;refreshKey++}catch(e:Exception){error=e.message?: "Start failed"}}},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(containerColor=BotSilver,contentColor=Color.Black)){Text("Start")}
-        OutlinedButton(onClick={scope.launch{try{RuntimeCoordinator.stopBot(bot);refreshKey++}catch(e:Exception){error=e.message}}},modifier=Modifier.weight(1f)){Text("Stop")}
+        OutlinedButton(onClick={scope.launch{try{RuntimeCoordinator.stopBot(context,bot);refreshKey++}catch(e:Exception){error=e.message}}},modifier=Modifier.weight(1f)){Text("Stop")}
        }
       }
      }
@@ -61,7 +61,7 @@ private val BotPanel=Color(0xFF15171B);private val BotSilver=Color(0xFFD0D4DA);p
  }
  if(add)AddBotDialog(onDismiss={add=false},onSave={name,template,language->scope.launch{try{withContext(Dispatchers.IO){db.addBot(name,template,language)};refreshKey++;add=false;error=null}catch(e:SQLiteConstraintException){error="A bot with that name already exists."}catch(e:Exception){error=e.message}}})
  editing?.let{bot->BotEditorDialog(bot,{editing=null}){source,token->scope.launch{try{withContext(Dispatchers.IO){db.updateSource(bot.id,source);if(token.isNotBlank())SecureTokenStore.put(context,bot.id,token)};refreshKey++;editing=null;error=null}catch(e:Exception){error=e.message}}}}
- deleting?.let{bot->AlertDialog(onDismissRequest={deleting=null},title={Text("Delete "+bot.name+"?")},text={Text("Stops the bot and deletes its local source and encrypted token.")},confirmButton={TextButton(onClick={scope.launch{runCatching{RuntimeCoordinator.stopBot(bot)};withContext(Dispatchers.IO){SecureTokenStore.remove(context,bot.id);BotFiles.deleteProject(context,bot.id);db.deleteBot(bot.id)};refreshKey++;deleting=null}}){Text("Delete",color=BotRed)}},dismissButton={TextButton(onClick={deleting=null}){Text("Cancel")}})}
+ deleting?.let{bot->AlertDialog(onDismissRequest={deleting=null},title={Text("Delete "+bot.name+"?")},text={Text("Stops the bot and deletes its local source and encrypted token.")},confirmButton={TextButton(onClick={scope.launch{runCatching{RuntimeCoordinator.stopBot(context,bot)};withContext(Dispatchers.IO){SecureTokenStore.remove(context,bot.id);BotFiles.deleteProject(context,bot.id);db.deleteBot(bot.id)};refreshKey++;deleting=null}}){Text("Delete",color=BotRed)}},dismissButton={TextButton(onClick={deleting=null}){Text("Cancel")}})}
 }
 @Composable private fun AddBotDialog(onDismiss:()->Unit,onSave:(String,String,String)->Unit){
  var name by remember{mutableStateOf("")};var template by remember{mutableStateOf("Basic")};var language by remember{mutableStateOf("JavaScript")}
