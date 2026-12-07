@@ -53,11 +53,11 @@ fun CommandsScreen() {
                 Text("TARGET BOT", color = CommandMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Box {
                     OutlinedButton(onClick = { menuOpen = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(selectedBot?.let { "\${it.name} · \${it.language}" } ?: "Select a bot")
+                        Text(selectedBot?.let { "${it.name} · ${it.language}" } ?: "Select a bot")
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         bots.forEach { bot ->
-                            DropdownMenuItem(text = { Text("\${bot.name} · \${bot.language}") }, onClick = {
+                            DropdownMenuItem(text = { Text("${bot.name} · ${bot.language}") }, onClick = {
                                 selectedBot = bot
                                 menuOpen = false
                                 status = null
@@ -104,11 +104,11 @@ fun CommandsScreen() {
                                             val code = """
                                                 $marker
                                                 client.on('messageCreate', async (message) => {
-                                                  if (message.author.bot || !message.content.startsWith(\${JSONObject.quote(commandPrefix)})) return;
-                                                  const parts = message.content.slice(\${commandPrefix.length}).trim().split(/\s+/);
+                                                  if (message.author.bot || !message.content.startsWith(${JSONObject.quote(commandPrefix)})) return;
+                                                  const parts = message.content.slice(${commandPrefix.length}).trim().split(/\s+/);
                                                   const invoked = (parts.shift() || '').toLowerCase();
-                                                  if (invoked !== \${JSONObject.quote(name)}) return;
-                                                  await message.reply(\${JSONObject.quote(reply)});
+                                                  if (invoked !== ${JSONObject.quote(name)}) return;
+                                                  await message.reply(${JSONObject.quote(reply)});
                                                 });
                                             """.trimIndent()
                                             database.updateSource(bot.id, current.sourceCode.trimEnd() + "\n\n" + code + "\n")
@@ -119,16 +119,16 @@ fun CommandsScreen() {
                                             require(!current.sourceCode.contains(marker)) { "That command is already in this bot's source." }
                                             val code = """
                                                 $marker
-                                                @bot.command(name=\${JSONObject.quote(name)})
+                                                @bot.command(name=${JSONObject.quote(name)})
                                                 async def demon_command_$name(ctx):
-                                                    await ctx.send(\${JSONObject.quote(reply)})
+                                                    await ctx.send(${JSONObject.quote(reply)})
                                             """.trimIndent()
                                             database.updateSource(bot.id, current.sourceCode.trimEnd() + "\n\n" + code + "\n")
                                         }
                                         else -> error("BDScript commands must be created in the BDFD platform.")
                                     }
                                 }
-                                status = "Command added to \${bot.name}'s source. Restart the bot to load the updated code."
+                                status = "Command added to ${bot.name}'s source. Restart the bot to load the updated code."
                                 commandName = ""
                                 response = ""
                                 bots = withContext(Dispatchers.IO) { database.listBots() }
