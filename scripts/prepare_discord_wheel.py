@@ -19,7 +19,7 @@ from pathlib import Path
 
 VERSION = "2.7.1"
 WHEEL_NAME = "discord_py-2.7.1-py3-none-any.whl"
-EXPECTED_SHA256 = "849dca2c63b171146f3a7f3f8acc04248098e9e620341b6d670319411641249e"
+EXPECTED_SHA256 = "849dca2c63b171146f3a7f3f8acc04248098e9e6203412ce3cf2745f284f7439"
 PYPI_JSON = f"https://pypi.org/pypi/discord.py/{VERSION}/json"
 
 
