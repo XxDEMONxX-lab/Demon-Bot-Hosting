@@ -48,7 +48,7 @@ The debug APK is for testing. Production distribution needs a separately configu
 
 ## Security
 
-Public arbitrary-code execution is intentionally out of scope for the initial architecture. Running untrusted user programs under a shared Termux account can expose other users' files, credentials, and the host device. Initial deployments must use reviewed templates and strict ownership/resource limits.
+Public arbitrary-code execution is intentionally out of scope for the initial architecture. Running untrusted user programs inside the app process can expose other projects' files, credentials, and the host device. Initial deployments must use reviewed templates and strict ownership/resource limits.
 
 Never commit Discord bot tokens, passwords, signing keys, or tunnel credentials.
 
