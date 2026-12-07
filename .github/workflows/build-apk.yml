@@ -26,6 +26,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Validate embedded runtimes
+        run: |
+          python -m py_compile app/src/main/python/bot_runtime.py
+          node --check app/src/main/assets/node-runtime/supervisor.js
+          node --check app/src/main/assets/node-runtime/worker.js
       - name: Install Discord.js
         run: npm install --prefix app/src/main/assets/node-runtime --omit=dev --ignore-scripts --no-audit --no-fund
       - name: Download Node.js Mobile
