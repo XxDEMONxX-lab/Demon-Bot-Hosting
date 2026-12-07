@@ -29,7 +29,7 @@ async def main(token):
 """
   "BDScript (BDFD)"->"// BDScript source. Export this file to use it with BDFD."
   else->"""const { Client, GatewayIntentBits } = require('discord.js');
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
 client.once('ready', () => console.log('Bot connected as ' + client.user.tag));
 client.login(process.env.DISCORD_BOT_TOKEN);
 module.exports = { client, stop: async () => client.destroy() };
