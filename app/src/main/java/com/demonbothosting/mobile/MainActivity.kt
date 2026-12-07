@@ -138,10 +138,9 @@ private fun DemonBotHostingApp() {
             title = { Text("Android runtime setup") },
             text = {
                 Text(
-                    "The embedded Android runtimes are not connected yet. " +
-                        "JavaScript requires an embedded Node.js engine and Python requires an embedded Python interpreter. " +
-                        "BDScript is available for editing and import/export only because its execution runtime belongs to BDFD. " +
-                        "Bot execution is intentionally disabled until the engines are integrated and tested."
+                    "JavaScript bots use the embedded Node.js runtime and Discord.js. Python bots use embedded Python 3.11 and discord.py. " +
+                        "BDScript source can be edited here, but execution requires BDFD. " +
+                        "Bots run on this phone and may be interrupted by Android battery or memory controls."
                 )
             },
             confirmButton = {
@@ -214,13 +213,13 @@ private fun DashboardScreen(onRuntimeSetup: () -> Unit) {
                     )
                 }
                 Text(
-                    "Runtime not connected",
+                    "Embedded runtimes available",
                     color = Titanium,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "Connect the Android hosting runtime before deploying bots.",
+                    "Create a JavaScript or Python project, add your bot token, and start hosting locally.",
                     color = Muted,
                     fontSize = 13.sp
                 )
@@ -267,9 +266,8 @@ private fun DashboardScreen(onRuntimeSetup: () -> Unit) {
                     letterSpacing = 1.sp
                 )
                 Text(
-                    "The app foundation and language-aware project manager are in place. " +
-                        "Embedded JavaScript/Python engines, the bot lifecycle supervisor, secure credentials " +
-                        "and public account services are still implementation milestones.",
+                    "JavaScript and Python runtimes are embedded in the app. Tokens are encrypted with Android Keystore. " +
+                        "BDScript remains an editor/export format because its execution runtime is provided by BDFD.",
                     color = Muted,
                     fontSize = 13.sp
                 )
