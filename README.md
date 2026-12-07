@@ -7,58 +7,44 @@ Demon Bot Hosting is an Android-first project intended to manage Discord bot hos
 
 ## Current implementation status
 
-This repository currently contains the native Android application foundation and an automated debug APK build workflow.
-
 Implemented:
-- Native Kotlin Android application
-- Jetpack Compose dark dashboard
-- App navigation shell
-- Explicit runtime-not-connected state
-- GitHub Actions debug APK build
+- Native Kotlin Android app and Jetpack Compose dashboard
+- Local bot project metadata in SQLite
+- User-controlled Android foreground host-controller service
+- Persistent notification with a Stop action
+- Android 13+ notification permission request
+- GitHub Actions debug APK workflow
 
 Not implemented yet:
-- Termux runtime integration
-- Local hosting API
-- User registration and authentication
-- Bot process supervision
-- Discord bot deployment
-- Public web dashboard and HTTPS tunnel
-- Multi-user isolation and admin controls
+- Termux Node.js runtime bridge
+- Actual Discord bot process execution and supervision
+- Secure bot-token enrollment and encrypted runtime handoff
+- Runtime log streaming and crash notifications
+- User registration, public dashboard, HTTPS tunnel and multi-user admin controls
 
-The dashboard intentionally does not display fabricated bot counts, logs, uptime, or resource metrics.
+**Important:** The foreground service currently keeps the app's host controller visible and reports its real state. It does not claim that Discord bots are running. Actual bot processes must run under the separate Termux Node.js runtime, which is the next integration milestone.
+
+## Phone hosting architecture
+
+- Android app: dashboard, local project metadata, foreground notification and controls.
+- Termux: Node.js process runtime on the Android phone.
+- Bot runtime: owner-reviewed bot templates only for the initial release.
+- Public access: requires a separately configured HTTPS tunnel and backend.
+
+Android may stop background work because of battery optimization, memory pressure, reboot, or vendor-specific restrictions. This is not guaranteed 24/7 hosting.
 
 ## Build an APK
 
-1. Push the project to the `main` branch, or open **Actions** in GitHub.
-2. Select **Build Demon Bot Hosting APK**.
-3. Choose **Run workflow** for a manual build.
-4. Wait for the workflow to complete successfully.
-5. Download the `Demon-Bot-Hosting-APK` artifact.
-6. Extract the ZIP and install `app-debug.apk`.
+1. Push the project to `main`, or open **Actions** in GitHub.
+2. Select **Build Demon Bot Hosting APK** and choose **Run workflow**.
+3. Wait for a successful run.
+4. Download the `Demon-Bot-Hosting-APK` artifact and extract `app-debug.apk`.
 
-The debug APK is for testing and direct installation. A separately configured release signing process is required for production distribution.
+The debug APK is for testing. Production distribution needs a separately configured release signing process.
 
-## Local build requirements
+## Security
 
-- JDK 17
-- Android SDK with API 35
-- Gradle 8.9
-
-Run:
-
-```bash
-gradle --no-daemon assembleDebug
-```
-
-APK output:
-
-```
-app/build/outputs/apk/debug/app-debug.apk
-```
-
-## Security direction
-
-Public arbitrary-code execution is intentionally out of scope for the initial architecture. Running untrusted user programs under a shared Termux account can expose other users' files, credentials, and the host device. Initial bot deployments must use reviewed, owner-controlled templates with per-user authorization and resource limits.
+Public arbitrary-code execution is intentionally out of scope for the initial architecture. Running untrusted user programs under a shared Termux account can expose other users' files, credentials, and the host device. Initial deployments must use reviewed templates and strict ownership/resource limits.
 
 Never commit Discord bot tokens, passwords, signing keys, or tunnel credentials.
 
