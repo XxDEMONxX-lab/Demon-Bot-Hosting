@@ -55,6 +55,11 @@ private val BotSilver = Color(0xFFD0D4DA)
 private val BotMuted = Color(0xFF9299A3)
 private val BotRed = Color(0xFFB7444B)
 
+private fun languageCapability(language: String): String = when (language) {
+    "BDScript (BDFD)" -> "Editor/import-export only · BDFD runtime required"
+    else -> "Embedded runtime integration pending"
+}
+
 @Composable
 fun BotManagerScreen() {
     val context = LocalContext.current
@@ -149,7 +154,8 @@ fun BotManagerScreen() {
                         ) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(bot.name, color = BotSilver, fontWeight = FontWeight.SemiBold)
-                                Text("${bot.template} template · Local draft", color = BotMuted, fontSize = 12.sp)
+                                Text("${bot.template} · ${bot.language}", color = BotMuted, fontSize = 12.sp)
+                                Text(languageCapability(bot.language), color = BotMuted, fontSize = 10.sp)
                                 Text("Not deployed", color = BotRed, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(onClick = { pendingDelete = bot }) {
@@ -204,10 +210,12 @@ fun BotManagerScreen() {
 @Composable
 private fun AddBotDialog(
     onDismiss: () -> Unit,
-    onSave: (String, String) -> Unit
+    onSave: (String, String, String) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var template by remember { mutableStateOf("Basic") }
+    var language by remember { mutableStateOf("JavaScript") }
+    var languageExpanded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -226,6 +234,18 @@ private fun AddBotDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                Text("Language", fontWeight = FontWeight.SemiBold)
+                Column {
+                    OutlinedButton(onClick = { languageExpanded = true }) { Text(language) }
+                    DropdownMenu(expanded = languageExpanded, onDismissRequest = { languageExpanded = false }) {
+                        listOf("JavaScript", "Python", "BDScript (BDFD)").forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option) },
+                                onClick = { language = option; languageExpanded = false }
+                            )
+                        }
+                    }
+                }
                 Text("Template", fontWeight = FontWeight.SemiBold)
                 Column {
                     OutlinedButton(onClick = { expanded = true }) {
@@ -244,7 +264,7 @@ private fun AddBotDialog(
                     }
                 }
                 error?.let { Text(it, color = BotRed, fontSize = 12.sp) }
-                Text("This creates a local project record only. No Discord token is requested or stored.", color = BotMuted, fontSize = 11.sp)
+                Text("This creates a local project record only. Runtime support depends on the selected language; no Discord token is requested or stored.", color = BotMuted, fontSize = 11.sp)
             }
         },
         confirmButton = {
@@ -252,7 +272,7 @@ private fun AddBotDialog(
                 if (name.isBlank()) {
                     error = "Enter a bot name."
                 } else {
-                    onSave(name.trim(), template)
+                    onSave(name.trim(), template, language)
                 }
             }) { Text("Create") }
         },
