@@ -119,6 +119,7 @@ fun CommandsScreen() {
                                             require(!current.sourceCode.contains(marker)) { "That command is already in this bot's source." }
                                             val code = """
                                                 $marker
+                                                bot.command_prefix = ${JSONObject.quote(commandPrefix)}
                                                 @bot.command(name=${JSONObject.quote(name)})
                                                 async def demon_command_$name(ctx):
                                                     await ctx.send(${JSONObject.quote(reply)})
