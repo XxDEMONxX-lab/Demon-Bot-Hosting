@@ -1,57 +1,21 @@
 # Demon Bot Hosting
 
-**Android app name:** Demon Bot Hosting  
-**Application ID:** `com.demonbothosting.mobile`
+Each user runs their own Discord bots on their own Android phone. GitHub Actions builds the APK; it does not host bots.
 
-Demon Bot Hosting is an Android-first project intended to manage Discord bot hosting on the user's own Android phone.
-
-## Current implementation status
-
-Implemented:
-- Native Kotlin Android app and Jetpack Compose dashboard
-- Local bot project metadata in SQLite
-- User-controlled Android foreground host-controller service
-- Persistent notification with a Stop action
-- Android 13+ notification permission request
-- GitHub Actions debug APK workflow
-
-Not implemented yet:
-- Embedded Node.js runtime for JavaScript execution
-- Embedded Python runtime for Python execution
-- Actual Discord bot process execution and supervision
-- Secure bot-token enrollment and encrypted runtime handoff
-- Runtime log streaming and crash notifications
-- BDScript execution (BDFD's runtime is proprietary/platform-bound; editing and import/export only)
-- User registration, public dashboard, HTTPS tunnel and multi-user admin controls
-
-**Important:** The foreground service currently keeps the app's host controller visible and reports its real state. It does not claim that Discord bots are running. The project manager now records JavaScript, Python, and BDScript (BDFD) as language choices, but embedded execution engines are not yet integrated. BDScript is editor/import-export only: BDFD-based bots require the BDFD runtime.
-
-## Phone hosting architecture
-
-- Android app: dashboard, local project metadata, foreground notification and controls.
-- Embedded Node.js: intended JavaScript runtime inside the APK.
-- Embedded Python: intended Python runtime inside the APK.
-- BDScript: editing/import/export only; execution remains in BDFD.
-- Bot runtime: reviewed templates and strict ownership/resource limits only for the initial release.
-- Public access: requires a separately configured HTTPS tunnel and backend.
-
-Android may stop background work because of battery optimization, memory pressure, reboot, or vendor-specific restrictions. This is not guaranteed 24/7 hosting.
-
-## Build an APK
-
-1. Push the project to `main`, or open **Actions** in GitHub.
-2. Select **Build Demon Bot Hosting APK** and choose **Run workflow**.
-3. Wait for a successful run.
-4. Download the `Demon-Bot-Hosting-APK` artifact and extract `app-debug.apk`.
-
-The debug APK is for testing. Production distribution needs a separately configured release signing process.
+## Languages
+- JavaScript: embedded Node.js Mobile v18.20.4 with Discord.js 14.19.3. One Node runtime supervises multiple bot worker threads.
+- Python: embedded Python 3.11 via Chaquopy with discord.py 2.5.2. Python source must define async def main(token) and use await bot.start(token).
+- BDScript (BDFD): source editing/storage only. BDFD's platform provides the runtime; this app does not emulate it.
 
 ## Security
+- Bot tokens are encrypted with AES-GCM using a non-exportable Android Keystore key.
+- Tokens are not stored in SQLite, source files, logs, command-line arguments or GitHub.
+- Node control listens on 127.0.0.1 and authenticates with a random per-process secret.
+- Source files are stored in app-private storage.
+- User code runs with this app's Android UID. This is a personal-device runtime, not a multi-tenant sandbox. Only run code you trust.
 
-Public arbitrary-code execution is intentionally out of scope for the initial architecture. Running untrusted user programs inside the app process can expose other projects' files, credentials, and the host device. Initial deployments must use reviewed templates and strict ownership/resource limits.
+## Android limitations
+A foreground service notification improves process priority but cannot guarantee 24/7 uptime. Android may stop work due to force-stop, reboot, battery optimization, memory pressure, vendor power management or network loss.
 
-Never commit Discord bot tokens, passwords, signing keys, or tunnel credentials.
-
-## License
-
-No license has been selected yet. Do not assume this repository grants permission to reuse or redistribute its code.
+## Build
+GitHub Actions installs the pinned Discord.js package, downloads the Node.js Mobile Android libraries, provisions Android NDK/CMake and builds the debug APK. Chaquopy embeds Python and installs discord.py.
