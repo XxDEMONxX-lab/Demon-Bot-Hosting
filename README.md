@@ -16,19 +16,23 @@ Implemented:
 - GitHub Actions debug APK workflow
 
 Not implemented yet:
-- Termux Node.js runtime bridge
+- Embedded Node.js runtime for JavaScript execution
+- Embedded Python runtime for Python execution
 - Actual Discord bot process execution and supervision
 - Secure bot-token enrollment and encrypted runtime handoff
 - Runtime log streaming and crash notifications
+- BDScript execution (BDFD's runtime is proprietary/platform-bound; editing and import/export only)
 - User registration, public dashboard, HTTPS tunnel and multi-user admin controls
 
-**Important:** The foreground service currently keeps the app's host controller visible and reports its real state. It does not claim that Discord bots are running. Actual bot processes must run under the separate Termux Node.js runtime, which is the next integration milestone.
+**Important:** The foreground service currently keeps the app's host controller visible and reports its real state. It does not claim that Discord bots are running. The project manager now records JavaScript, Python, and BDScript (BDFD) as language choices, but embedded execution engines are not yet integrated. BDScript is editor/import-export only: BDFD-based bots require the BDFD runtime.
 
 ## Phone hosting architecture
 
 - Android app: dashboard, local project metadata, foreground notification and controls.
-- Termux: Node.js process runtime on the Android phone.
-- Bot runtime: owner-reviewed bot templates only for the initial release.
+- Embedded Node.js: intended JavaScript runtime inside the APK.
+- Embedded Python: intended Python runtime inside the APK.
+- BDScript: editing/import/export only; execution remains in BDFD.
+- Bot runtime: reviewed templates and strict ownership/resource limits only for the initial release.
 - Public access: requires a separately configured HTTPS tunnel and backend.
 
 Android may stop background work because of battery optimization, memory pressure, reboot, or vendor-specific restrictions. This is not guaranteed 24/7 hosting.
