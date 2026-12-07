@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
@@ -44,6 +46,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val MatteBlack = Color(0xFF090A0C)
 private val Panel = Color(0xFF15171B)
@@ -78,6 +83,7 @@ private enum class AppTab(
 ) {
     Dashboard("Home", Icons.Default.Dashboard),
     Bots("Bots", Icons.Default.Bolt),
+    Commands("Commands", Icons.Default.Code),
     Console("Console", Icons.Default.Terminal),
     Settings("Settings", Icons.Default.Tune)
 }
@@ -117,6 +123,7 @@ private fun DemonBotHostingApp() {
                     onRuntimeSetup = { showRuntimeInfo = true }
                 )
                 AppTab.Bots -> BotManagerScreen()
+                AppTab.Commands -> CommandsScreen()
                 AppTab.Console -> InformationalScreen(
                     title = "Live console",
                     description = "Runtime logs will appear here after a hosting runtime is connected. No simulated logs are shown.",
@@ -178,7 +185,15 @@ private fun Header() {
 
 @Composable
 private fun DashboardScreen(onRuntimeSetup: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    val context = LocalContext.current
+    var totalBots by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        totalBots = withContext(Dispatchers.IO) { BotDatabase(context).listBots().size }
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
         HostingControllerCard()
         RewardedHostingCard()
         Card(
@@ -241,12 +256,12 @@ private fun DashboardScreen(onRuntimeSetup: () -> Unit) {
             MetricCard(
                 modifier = Modifier.weight(1f),
                 title = "Running bots",
-                value = "—"
+                value = RuntimeCoordinator.runningCount().toString()
             )
             MetricCard(
                 modifier = Modifier.weight(1f),
-                title = "Registered users",
-                value = "—"
+                title = "Local projects",
+                value = totalBots.toString()
             )
         }
 
