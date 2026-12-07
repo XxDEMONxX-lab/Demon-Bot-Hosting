@@ -11,9 +11,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
+      NODE_MOBILE_VERSION: 26.12.1-0
+      NODE_MOBILE_SHA256: 58e0b7d9455b06703d4001eddfe0445f9cd9671b9045b665dce0e725cd7b994e
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -22,54 +24,76 @@ jobs:
           java-version: "17"
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26.14.0"
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
-      - name: Validate embedded runtimes
+          python-version: "3.15.2"
+      - name: Prepare Android-compatible discord.py
         run: |
-          python -m py_compile app/src/main/python/bot_runtime.py
+          set -euo pipefail
+          python scripts/prepare_discord_wheel.py --output-dir app/vendor
+          python scripts/test_audioop_compat.py
+          python -m py_compile \
+            scripts/prepare_discord_wheel.py \
+            scripts/test_audioop_compat.py \
+            app/src/main/python/audioop.py \
+            app/src/main/python/bot_runtime.py
+      - name: Validate JavaScript runtime assets
+        run: |
+          node --version
           node --check app/src/main/assets/node-runtime/supervisor.js
           node --check app/src/main/assets/node-runtime/worker.js
       - name: Install Discord.js
         run: npm install --prefix app/src/main/assets/node-runtime --omit=dev --ignore-scripts --no-audit --no-fund
-      - name: Download Node.js Mobile
+      - name: Download Node.js Mobile 26
         shell: bash
         run: |
           set -euo pipefail
           TMP="$RUNNER_TEMP/node-mobile"
+          ZIP="$RUNNER_TEMP/node-mobile.zip"
           mkdir -p "$TMP" app/src/main/jniLibs app/src/main/cpp/include/node
-          # v18.20.4 is the newest upstream Node.js Mobile Android binary release.
-          curl --fail --location --retry 3 https://github.com/nodejs-mobile/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip -o "$RUNNER_TEMP/node-mobile.zip"
-          unzip -q "$RUNNER_TEMP/node-mobile.zip" -d "$TMP"
+          curl --fail --location --retry 3 \
+            "https://github.com/fogtape/nodejs-mobile/releases/download/v${NODE_MOBILE_VERSION}/nodejs-mobile-android-${NODE_MOBILE_VERSION}.zip" \
+            -o "$ZIP"
+          echo "${NODE_MOBILE_SHA256}  $ZIP" | sha256sum --check -
+          unzip -q "$ZIP" -d "$TMP"
           for ABI in arm64-v8a x86_64; do
-            LIB="$(find "$TMP" -type f -path "*/$ABI/libnode.so" -print -quit)"
-            test -n "$LIB"
+            LIB="$TMP/bin/$ABI/libnode.so"
+            test -s "$LIB"
             mkdir -p "app/src/main/jniLibs/$ABI"
-            cp "$(dirname "$LIB")"/*.so "app/src/main/jniLibs/$ABI/"
+            cp "$TMP/bin/$ABI/"*.so "app/src/main/jniLibs/$ABI/"
           done
-          HEADER="$(find "$TMP" -type f -path "*/include/node/node.h" -print -quit)"
-          test -n "$HEADER"
-          cp -R "$(dirname "$HEADER")"/* app/src/main/cpp/include/node/
+          HEADER="$TMP/include/node/node.h"
+          test -s "$HEADER"
+          cp -R "$TMP/include/node/." app/src/main/cpp/include/node/
       - name: Install Android SDK packages
         shell: bash
         run: |
+          set -euo pipefail
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null
           set -o pipefail
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;29.0.14206865" \
+            "cmake;3.22.1"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace assembleDebug
       - name: Verify APK
+        shell: bash
         run: |
+          set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           ls -lh "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -n 8
+          unzip -l "$APK" | grep -E 'lib/(arm64-v8a|x86_64)/libnode.so'
       - uses: actions/upload-artifact@v4
         with:
           name: Demon-Bot-Hosting-APK
