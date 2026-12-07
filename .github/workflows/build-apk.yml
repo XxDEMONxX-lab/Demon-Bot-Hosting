@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Install Discord.js
         run: npm install --prefix app/src/main/assets/node-runtime --omit=dev --ignore-scripts --no-audit --no-fund
       - name: Download Node.js Mobile
