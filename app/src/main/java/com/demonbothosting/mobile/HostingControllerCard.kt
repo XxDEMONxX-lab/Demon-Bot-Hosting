@@ -68,7 +68,7 @@ fun HostingControllerCard() {
             verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Text(
-                "PHONE HOST CONTROLLER",
+                "ON-DEVICE BOT HOST",
                 color = HostCardMuted,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
@@ -81,13 +81,13 @@ fun HostingControllerCard() {
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        if (running) "Controller active" else "Controller stopped",
+                        if (running) "Phone host active" else "Phone host stopped",
                         color = HostCardSilver,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        "Embedded bot runtimes: not connected",
+                        "Runtime: " + HostState.runtimeStatus(context),
                         color = HostCardRed,
                         fontSize = 12.sp
                     )
@@ -100,8 +100,8 @@ fun HostingControllerCard() {
                 )
             }
             Text(
-                "Starting this controller adds a persistent Android notification. " +
-                    "It does not start Discord bots until the embedded language runtimes are installed and connected.",
+                "The foreground service keeps local bot runtimes active with a persistent notification. " +
+                    "JavaScript and Python bots run on this phone; Android battery controls can still interrupt them.",
                 color = HostCardMuted,
                 fontSize = 12.sp,
                 lineHeight = 18.sp
@@ -119,7 +119,7 @@ fun HostingControllerCard() {
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Stop host controller")
+                    Text("Stop all bots")
                 }
             } else {
                 Button(
@@ -142,7 +142,7 @@ fun HostingControllerCard() {
                         contentColor = Color(0xFF090A0C)
                     )
                 ) {
-                    Text("Start phone host controller")
+                    Text("Start phone host")
                 }
             }
 
