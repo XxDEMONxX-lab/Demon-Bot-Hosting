@@ -5,6 +5,8 @@ import android.net.Uri
 import android.provider.Settings
 import android.os.Build
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -141,7 +143,7 @@ fun SettingsScreen() {
         }
     }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Settings", color = ToolSilver, fontSize = 23.sp, fontWeight = FontWeight.Bold)
             Text("Device runtime and app controls", color = ToolMuted, fontSize = 12.sp)
