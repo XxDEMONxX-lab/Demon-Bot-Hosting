@@ -15,7 +15,8 @@ android {
   targetSdk = 35
   versionCode = 2
   versionName = "0.2.0"
-  ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+  // Chaquopy Python 3.13 supports 64-bit Android ABIs only.
+  ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
   externalNativeBuild { cmake { cppFlags += listOf("-std=c++17"); arguments += listOf("-DANDROID_STL=c++_shared") } }
  }
  buildTypes {
@@ -23,13 +24,17 @@ android {
   release { isMinifyEnabled = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") }
  }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
- compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
  buildFeatures { compose = true }
  externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
  sourceSets { getByName("main") { jniLibs.srcDirs("src/main/jniLibs") } }
  packaging { jniLibs { useLegacyPackaging = false } }
 }
-chaquopy { defaultConfig { version = "3.11"; pip { install("discord.py==2.5.2") } } }
+kotlin {
+ compilerOptions {
+  jvmTarget.set(JvmTarget.JVM_17)
+ }
+}
+chaquopy { defaultConfig { version = "3.13"; pip { install("discord.py==2.7.1") } } }
 dependencies {
  implementation(platform("androidx.compose:compose-bom:2024.12.01"))
  implementation("androidx.activity:activity-compose:1.9.3")
